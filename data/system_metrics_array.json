@@ -1,0 +1,12 @@
+[
+  {"timestamp": "2025-10-15T10:23:45Z", "host": "web-server-01", "cpu_usage": 75.2, "memory_usage": 68.5, "disk_usage": 45.3, "network_in": 1024000, "network_out": 2048000},
+  {"timestamp": "2025-10-15T10:24:45Z", "host": "web-server-01", "cpu_usage": 82.1, "memory_usage": 71.2, "disk_usage": 45.4, "network_in": 1536000, "network_out": 1792000},
+  {"timestamp": "2025-10-15T10:25:45Z", "host": "db-server-01", "cpu_usage": 45.6, "memory_usage": 89.3, "disk_usage": 78.9, "network_in": 512000, "network_out": 768000},
+  {"timestamp": "2025-10-15T10:26:45Z", "host": "web-server-02", "cpu_usage": 91.7, "memory_usage": 76.8, "disk_usage": 52.1, "network_in": 2048000, "network_out": 3072000},
+  {"timestamp": "2025-10-15T10:27:45Z", "host": "db-server-01", "cpu_usage": 38.4, "memory_usage": 92.1, "disk_usage": 79.2, "network_in": 256000, "network_out": 384000},
+  {"timestamp": "2025-10-15T10:28:45Z", "host": "web-server-01", "cpu_usage": 67.3, "memory_usage": 64.7, "disk_usage": 45.5, "network_in": 896000, "network_out": 1344000},
+  {"timestamp": "2025-10-15T10:29:45Z", "host": "cache-server-01", "cpu_usage": 23.8, "memory_usage": 95.4, "disk_usage": 12.6, "network_in": 128000, "network_out": 192000},
+  {"timestamp": "2025-10-15T10:30:45Z", "host": "web-server-02", "cpu_usage": 88.5, "memory_usage": 81.2, "disk_usage": 52.3, "network_in": 1792000, "network_out": 2560000},
+  {"timestamp": "2025-10-15T10:31:45Z", "host": "db-server-01", "cpu_usage": 52.1, "memory_usage": 87.6, "disk_usage": 79.5, "network_in": 640000, "network_out": 896000},
+  {"timestamp": "2025-10-15T10:32:45Z", "host": "cache-server-01", "cpu_usage": 19.2, "memory_usage": 93.8, "disk_usage": 12.7, "network_in": 64000, "network_out": 128000}
+]

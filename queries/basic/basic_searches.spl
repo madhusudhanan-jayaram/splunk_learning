@@ -1,0 +1,130 @@
+# Basic Splunk Queries
+
+This file contains fundamental SPL (Search Processing Language) queries to get you started.
+
+## Index Specification Best Practices
+- Always specify an index to improve search performance
+- Use `index=*` only when searching across all indexes
+- Common index names: main, security, web, application, system
+
+## 1. Simple Search
+```spl
+# Search for all events containing "ERROR" in main index
+index=main ERROR
+
+# Search across specific indexes
+index=application OR index=system ERROR
+```
+
+## 2. Field Filtering
+```spl
+# Search for specific status codes in web logs
+index=web source="web_access.log" status=200
+
+# Multiple field filters
+index=main sourcetype=access_combined status=200
+```
+
+## 3. Time Range Search
+```spl
+# Search events from the last 24 hours
+index=application source="app_errors.log" earliest=-24h@h latest=now
+
+# Business hours only
+index=main earliest=-1d@d latest=@d date_hour>=9 date_hour<=17
+```
+
+## 4. Wildcard Search
+```spl
+# Search for any user ID starting with "user"
+index=security source="security_events.csv" user_id=user*
+
+# Wildcard in source name
+index=main source="*access*" user_id=user*
+```
+
+## 5. Boolean Operators
+```spl
+# Search for ERROR or WARN events
+index=application source="app_errors.log" (ERROR OR WARN)
+
+# Complex boolean with index
+index=main (sourcetype=syslog AND (ERROR OR CRITICAL)) OR (sourcetype=access_log AND status>=500)
+```
+
+## 6. Field Extraction
+```spl
+# Extract IP addresses from web logs
+index=web source="web_access.log" | rex field=_raw "(?<client_ip>\d+\.\d+\.\d+\.\d+)"
+
+# Extract multiple fields with index specification
+index=application sourcetype=app_log | rex field=_raw "(?<timestamp>\d{4}-\d{2}-\d{2}\s\d{2}:\d{2}:\d{2}).*(?<log_level>ERROR|WARN|INFO)"
+```
+
+## 7. Basic Stats
+```spl
+# Count events by source IP
+index=web source="web_access.log" | stats count by client_ip
+
+# Stats with multiple indexes
+(index=web OR index=security) | stats count by index, sourcetype
+```
+
+## 8. Head Command
+```spl
+# Show first 10 events
+index=application source="app_errors.log" | head 10
+
+# Head with time filter
+index=main earliest=-1h | head 20
+```
+
+## 9. Tail Command
+```spl
+# Show last 5 events
+index=security source="security_events.csv" | tail 5
+
+# Tail sorted by time
+index=system | sort _time | tail 10
+```
+
+## 10. Sort Command
+```spl
+# Sort events by timestamp
+index=system source="system_metrics.json" | sort _time
+
+# Sort by multiple fields
+index=web | sort -status, +_time
+```
+
+## Index Management Best Practices:
+```spl
+# List all available indexes
+| eventcount summarize=false index=*
+
+# Search multiple specific indexes efficiently
+(index=web OR index=security OR index=application) earliest=-24h
+
+# Use index wildcards carefully (can be slow)
+index=app_* sourcetype=log4j
+
+# Combine index with sourcetype for better performance
+index=main sourcetype=access_combined status>=400
+```
+
+## Common Index Naming Conventions:
+- `main`: Default index for miscellaneous data
+- `web`: Web server logs (Apache, Nginx, IIS)
+- `security`: Security events, firewall logs, authentication
+- `application`: Application logs, custom apps
+- `system`: System metrics, OS logs
+- `network`: Network device logs, switches, routers
+- `database`: Database logs and metrics
+
+## Practice Tips:
+- **Always specify an index** - improves search performance significantly
+- Start with simple searches and gradually add complexity
+- Use the search assistant to understand field extraction
+- Practice with different data sources to see various log formats
+- Remember that Splunk searches are case-sensitive by default
+- **Index + sourcetype** is often the fastest filter combination

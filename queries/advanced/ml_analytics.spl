@@ -1,0 +1,126 @@
+# Advanced Splunk Queries
+
+This file contains complex SPL queries for advanced analytics and machine learning.
+
+## 1. Complex Statistical Analysis
+```spl
+# Multi-dimensional analysis with percentiles
+source="system_metrics.json" 
+| stats avg(cpu_usage) as avg_cpu, 
+        max(cpu_usage) as max_cpu, 
+        perc95(cpu_usage) as p95_cpu,
+        stdev(cpu_usage) as cpu_std_dev by host
+| eval cpu_anomaly=if(max_cpu > (avg_cpu + 2*cpu_std_dev), "High", "Normal")
+```
+
+## 2. Anomaly Detection
+```spl
+# Detect unusual patterns in web traffic
+source="web_access.log" 
+| bucket _time span=1h 
+| stats count as requests by _time, clientip
+| eventstats avg(requests) as avg_requests, stdev(requests) as std_requests by clientip
+| eval anomaly_score=abs(requests-avg_requests)/std_requests
+| where anomaly_score > 2
+```
+
+## 3. Advanced Correlation
+```spl
+# Correlate errors with system metrics within time windows
+source="app_errors.log" ERROR 
+| bin _time span=5m 
+| stats count as error_count by _time
+| join _time [
+    search source="system_metrics.json" 
+    | bin _time span=5m 
+    | stats avg(cpu_usage) as avg_cpu, avg(memory_usage) as avg_memory by _time
+]
+| eval correlation_score=case(
+    error_count>10 AND avg_cpu>80, "High Risk",
+    error_count>5 AND avg_cpu>70, "Medium Risk", 
+    1=1, "Low Risk"
+)
+```
+
+## 4. Machine Learning Commands
+```spl
+# Outlier detection using kmeans clustering
+source="system_metrics.json"
+| fit KMeans k=3 cpu_usage memory_usage into cpu_memory_model
+| apply cpu_memory_model
+| where cluster="outlier"
+```
+
+## 5. Predictive Analytics
+```spl
+# Forecast future CPU usage trends
+source="system_metrics.json" host="web-server-01"
+| timechart span=1h avg(cpu_usage) as avg_cpu
+| predict avg_cpu as predicted_cpu algorithm=LL period=24
+```
+
+## 6. Complex Event Processing
+```spl
+# Detect security attack patterns
+source="security_events.csv" 
+| sort 0 _time
+| streamstats current=f window=10 count(eval(action="login" AND status="failed")) as failed_logins by source_ip
+| where failed_logins >= 5
+| eval attack_detected="Brute Force Attempt"
+```
+
+## 7. Advanced Field Manipulation
+```spl
+# Parse and reconstruct complex log formats
+source="web_access.log"
+| rex "(?<timestamp>\[.*?\])\s+\"(?<method>\w+)\s+(?<uri>[^\s\"]*)\s+(?<protocol>[^\"]*)\"\s+(?<status>\d+)\s+(?<bytes>\d+)"
+| eval request_size_category=case(
+    bytes<1000, "Small",
+    bytes<10000, "Medium", 
+    bytes<100000, "Large",
+    1=1, "Extra Large"
+)
+| eval response_time_estimate=bytes/10000
+```
+
+## 8. Data Model Acceleration
+```spl
+# Using data models for fast searching (conceptual)
+| datamodel Web_Intelligence Web_Access search 
+| where status>=400 
+| stats count by src_ip, status 
+| sort - count
+```
+
+## 9. Multi-Level Subsearches
+```spl
+# Complex nested subsearches for threat hunting
+source="security_events.csv" 
+[search source="web_access.log" status>=400 
+    | stats count by clientip 
+    | where count>50 
+    | fields clientip 
+    | rename clientip as source_ip]
+| where action="login" AND status="failed"
+```
+
+## 10. Custom Command Pipeline
+```spl
+# Complex data transformation pipeline
+source="system_metrics.json"
+| eval timestamp_epoch=strptime(timestamp, "%Y-%m-%dT%H:%M:%SZ")
+| bucket timestamp_epoch span=300
+| stats avg(cpu_usage) as avg_cpu, 
+        avg(memory_usage) as avg_mem,
+        avg(network_in) as avg_net_in by timestamp_epoch, host
+| eval performance_score=avg_cpu*0.4 + avg_mem*0.4 + (avg_net_in/1000000)*0.2
+| where performance_score > 75
+| sort - performance_score
+```
+
+## Machine Learning Use Cases:
+- Anomaly detection in system metrics
+- Predictive maintenance based on log patterns
+- User behavior analytics for security
+- Capacity planning with trend analysis
+- Automated incident classification

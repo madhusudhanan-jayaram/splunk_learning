@@ -1,0 +1,213 @@
+# SPL Query Templates
+
+Reusable query templates for common Splunk use cases.
+
+## Security Monitoring Templates
+
+### Failed Login Detection
+```spl
+source="security_logs" action="login" status="failed"
+| stats count as failed_attempts by user, src_ip
+| where failed_attempts > 5
+| eval risk_score=case(
+    failed_attempts > 20, "Critical",
+    failed_attempts > 10, "High", 
+    failed_attempts > 5, "Medium"
+)
+```
+
+### Privilege Escalation Monitoring
+```spl
+source="audit_logs" (action="sudo" OR action="su" OR action="runas")
+| stats count by user, target_user, host
+| where count > 10
+```
+
+### Unusual Access Patterns
+```spl
+source="access_logs"
+| bucket _time span=1h
+| stats dc(src_ip) as unique_ips, count as total_requests by user, _time
+| eventstats avg(unique_ips) as avg_ips, stdev(unique_ips) as std_ips by user
+| eval anomaly_score=(unique_ips - avg_ips) / std_ips
+| where anomaly_score > 2
+```
+
+## Performance Monitoring Templates
+
+### System Resource Analysis
+```spl
+source="system_metrics"
+| stats avg(cpu_usage) as avg_cpu, 
+        max(cpu_usage) as max_cpu,
+        avg(memory_usage) as avg_memory,
+        max(memory_usage) as max_memory by host
+| eval performance_grade=case(
+    avg_cpu > 80 OR avg_memory > 90, "Poor",
+    avg_cpu > 60 OR avg_memory > 75, "Fair",
+    1=1, "Good"
+)
+```
+
+### Application Response Time Analysis
+```spl
+source="application_logs"
+| rex field=_raw "response_time=(?<response_time>\d+)"
+| bin response_time span=100
+| stats count by response_time
+| eval performance_bucket=case(
+    response_time < 200, "Excellent",
+    response_time < 500, "Good",
+    response_time < 1000, "Fair",
+    1=1, "Poor"
+)
+```
+
+### Error Rate Monitoring
+```spl
+source="application_logs"
+| bin _time span=5m
+| stats count(eval(level="ERROR")) as error_count,
+        count as total_count by _time
+| eval error_rate=(error_count/total_count)*100
+| where error_rate > 5
+```
+
+## Web Analytics Templates
+
+### Traffic Analysis
+```spl
+source="web_access_logs"
+| stats count as requests,
+        dc(clientip) as unique_visitors,
+        sum(bytes) as total_bytes by uri
+| eval avg_bytes_per_request=total_bytes/requests
+| sort -requests
+```
+
+### HTTP Status Code Analysis
+```spl
+source="web_access_logs"
+| eval status_category=case(
+    status >= 200 AND status < 300, "Success",
+    status >= 300 AND status < 400, "Redirect",
+    status >= 400 AND status < 500, "Client Error", 
+    status >= 500, "Server Error"
+)
+| stats count by status_category, status
+| eventstats sum(count) as total_requests
+| eval percentage=(count/total_requests)*100
+```
+
+### Geographic Analysis (with IP lookup)
+```spl
+source="web_access_logs"
+| lookup geoip clientip
+| stats count as requests by Country, City
+| geostats count by Country
+```
+
+## Database Monitoring Templates
+
+### Query Performance Analysis
+```spl
+source="database_logs"
+| rex field=_raw "duration=(?<duration>\d+)"
+| stats avg(duration) as avg_duration,
+        max(duration) as max_duration,
+        count as query_count by query_type
+| where avg_duration > 1000
+```
+
+### Connection Pool Monitoring
+```spl
+source="database_logs" "connection"
+| rex field=_raw "pool_size=(?<pool_size>\d+)"
+| rex field=_raw "active_connections=(?<active_connections>\d+)"
+| eval utilization=(active_connections/pool_size)*100
+| timechart span=5m avg(utilization) as avg_utilization
+```
+
+## Network Security Templates
+
+### DDoS Detection
+```spl
+source="network_logs"
+| bucket _time span=1m
+| stats count as requests by _time, src_ip
+| where requests > 1000
+| stats count as attack_sources by _time
+| where attack_sources > 10
+```
+
+### Port Scanning Detection
+```spl
+source="firewall_logs" action="blocked"
+| bucket _time span=5m
+| stats dc(dest_port) as unique_ports by _time, src_ip
+| where unique_ports > 20
+```
+
+## Data Quality Templates
+
+### Missing Field Analysis
+```spl
+source="application_logs"
+| eval has_user_id=if(isnull(user_id) OR user_id="", 0, 1)
+| eval has_session_id=if(isnull(session_id) OR session_id="", 0, 1)
+| stats avg(has_user_id) as user_id_completeness,
+        avg(has_session_id) as session_id_completeness by sourcetype
+```
+
+### Duplicate Event Detection
+```spl
+source="application_logs"
+| eval event_hash=md5(_raw)
+| stats count by event_hash
+| where count > 1
+```
+
+## Alerting Templates
+
+### Threshold-Based Alert
+```spl
+source="system_metrics" host="critical_server"
+| stats avg(cpu_usage) as avg_cpu by host
+| where avg_cpu > 90
+| eval alert_message="High CPU usage detected: " + round(avg_cpu, 2) + "%"
+```
+
+### Anomaly-Based Alert
+```spl
+source="transaction_logs"
+| bucket _time span=1h
+| stats count as hourly_transactions by _time
+| eventstats avg(hourly_transactions) as avg_transactions, 
+           stdev(hourly_transactions) as std_transactions
+| eval anomaly_score=abs(hourly_transactions - avg_transactions) / std_transactions
+| where anomaly_score > 3
+```
+
+## Custom Macros (Conceptual)
+
+### Time Range Macro
+```spl
+`last_24_hours` = earliest=-24h@h latest=now
+`business_hours` = date_hour>=9 AND date_hour<=17 AND date_wday>=2 AND date_wday<=6
+```
+
+### Common Field Extractions
+```spl
+`extract_ip` = rex field=_raw "(?<ip_address>\d+\.\d+\.\d+\.\d+)"
+`extract_timestamp` = rex field=_raw "(?<log_timestamp>\d{4}-\d{2}-\d{2}\s\d{2}:\d{2}:\d{2})"
+```
+
+## Usage Notes
+
+1. **Customize field names** to match your actual data structure
+2. **Adjust thresholds** based on your environment baselines
+3. **Add time filters** appropriate for your use case
+4. **Test with sample data** before deploying to production
+5. **Consider performance** implications for large datasets
+
+These templates provide a starting point - modify them based on your specific requirements and data formats.

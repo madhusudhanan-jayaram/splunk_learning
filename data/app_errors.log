@@ -1,0 +1,13 @@
+2025-10-15 10:23:45,123 ERROR [main] com.example.app.UserService - Failed to authenticate user: invalid_credentials
+2025-10-15 10:24:12,456 WARN [http-nio-8080-exec-2] com.example.app.OrderController - Order validation failed: missing required field 'email'
+2025-10-15 10:25:01,789 ERROR [scheduler-1] com.example.app.EmailService - SMTP connection timeout: Could not connect to mail server
+2025-10-15 10:26:45,012 INFO [main] com.example.app.Application - Application started successfully on port 8080
+2025-10-15 10:27:12,345 ERROR [http-nio-8080-exec-5] com.example.app.DatabaseManager - SQLException: Connection pool exhausted
+java.sql.SQLException: Cannot get connection, pool exhausted
+    at com.example.db.ConnectionPool.getConnection(ConnectionPool.java:45)
+    at com.example.app.UserRepository.findById(UserRepository.java:23)
+2025-10-15 10:28:34,678 WARN [cache-refresh-1] com.example.app.CacheManager - Cache refresh took longer than expected: 5.2 seconds
+2025-10-15 10:29:56,901 ERROR [http-nio-8080-exec-7] com.example.app.PaymentService - Payment processing failed: gateway_timeout
+2025-10-15 10:30:18,234 DEBUG [background-task-1] com.example.app.CleanupService - Cleaned up 152 temporary files
+2025-10-15 10:31:42,567 FATAL [main] com.example.app.Application - Critical system failure: out_of_memory
+2025-10-15 10:32:15,890 ERROR [security-audit-1] com.example.app.SecurityService - Suspicious login attempt detected from IP: 192.168.1.999

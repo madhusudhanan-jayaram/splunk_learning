@@ -1,0 +1,11 @@
+timestamp,event_type,user_id,source_ip,action,status,details
+2025-10-15T10:23:45Z,login_attempt,user123,192.168.1.100,login,success,successful authentication
+2025-10-15T10:24:12Z,login_attempt,user456,10.0.0.15,login,failed,invalid password
+2025-10-15T10:25:01Z,privilege_escalation,admin789,192.168.1.105,sudo,success,elevated to root
+2025-10-15T10:26:45Z,file_access,user123,192.168.1.100,read,success,accessed /etc/passwd
+2025-10-15T10:27:12Z,login_attempt,unknown,203.0.113.5,login,failed,user not found
+2025-10-15T10:28:34Z,data_export,user456,10.0.0.15,export,success,exported 1000 records
+2025-10-15T10:29:56Z,login_attempt,user789,192.168.1.200,login,failed,account locked
+2025-10-15T10:30:18Z,password_change,user123,192.168.1.100,modify,success,password updated
+2025-10-15T10:31:42Z,suspicious_activity,unknown,198.51.100.10,multiple_failed_logins,blocked,5 failed attempts
+2025-10-15T10:32:15Z,malware_detection,system,192.168.1.150,scan,detected,trojan.exe quarantined

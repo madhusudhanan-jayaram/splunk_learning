@@ -1,0 +1,87 @@
+# Intermediate Splunk Queries
+
+This file contains more complex SPL queries for data analysis and reporting.
+
+## 1. Statistical Functions
+```spl
+# Calculate average CPU usage by host
+source="system_metrics.json" | stats avg(cpu_usage) as avg_cpu by host
+```
+
+## 2. Timechart
+```spl
+# Create a time series chart of events per hour
+source="web_access.log" | timechart span=1h count
+```
+
+## 3. Top Command
+```spl
+# Find top 5 source IPs by request count
+source="web_access.log" | top 5 clientip
+```
+
+## 4. Eval Command
+```spl
+# Create calculated fields
+source="system_metrics.json" | eval memory_gb=memory_usage/1024 | stats avg(memory_gb) by host
+```
+
+## 5. Where Command
+```spl
+# Filter results based on calculated conditions
+source="system_metrics.json" | where cpu_usage > 80
+```
+
+## 6. Subsearch
+```spl
+# Find events related to high CPU usage hosts
+source="app_errors.log" [search source="system_metrics.json" cpu_usage>90 | fields host]
+```
+
+## 7. Join Operations
+```spl
+# Join metrics with error logs (conceptual)
+source="system_metrics.json" | join host [search source="app_errors.log" | stats count by host]
+```
+
+## 8. Regex Extraction
+```spl
+# Extract HTTP methods and response codes
+source="web_access.log" | rex "\"(?<method>\w+)\s+(?<uri>\S+)\s+HTTP/[\d\.]+\"\s+(?<status>\d+)"
+```
+
+## 9. Bucket Command
+```spl
+# Group numeric values into ranges
+source="web_access.log" | bucket status span=100 | stats count by status
+```
+
+## 10. Transaction Command
+```spl
+# Group related events together
+source="app_errors.log" | transaction user_id maxspan=5m
+```
+
+## 11. Lookup Operations
+```spl
+# Add enrichment data (conceptual)
+source="security_events.csv" | lookup ip_lookup.csv source_ip OUTPUT country
+```
+
+## 12. Case Statement
+```spl
+# Categorize HTTP status codes
+source="web_access.log" | eval status_category=case(
+    status>=200 AND status<300, "Success",
+    status>=300 AND status<400, "Redirect", 
+    status>=400 AND status<500, "Client Error",
+    status>=500, "Server Error",
+    1=1, "Unknown"
+)
+```
+
+## Practice Scenarios:
+- Analyze web traffic patterns by hour and status code
+- Identify hosts with consistently high resource usage
+- Correlate security events with system performance
+- Create alerting conditions based on thresholds
